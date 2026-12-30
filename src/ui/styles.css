@@ -1,0 +1,497 @@
+:root {
+  color-scheme: light dark;
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --text: #1f1a17;
+  --muted: #6b6259;
+  --line: #d8cfc4;
+  --accent: #7a3e1d;
+  --on-accent: #ffffff;
+  --selected: #f6e6d6;
+  --danger: #b3261e;
+  /* Note colors. The PDF uses the light set; keep in step with io/pdf.ts. */
+  --ink-default: #1f1a17;
+  --ink-red: #c62828;
+  --ink-blue: #1558d6;
+  --ink-green: #1e7d32;
+  --ink-orange: #d06a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1815;
+    --surface: #27221e;
+    --text: #f3ece4;
+    --muted: #b3a89c;
+    --line: #4a423a;
+    --accent: #e0a070;
+    --on-accent: #1b1815;
+    --selected: #423225;
+    --danger: #ff8a80;
+    --ink-default: #f3ece4;
+    --ink-red: #ff7070;
+    --ink-blue: #7ab4ff;
+    --ink-green: #63d471;
+    --ink-orange: #ffb347;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    16px/1.4 system-ui,
+    sans-serif;
+  touch-action: manipulation; /* No double-tap zoom while tapping notes quickly. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.page {
+  padding: 0 max(16px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+h1 {
+  font-size: 22px;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.muted,
+.help {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  white-space: nowrap;
+}
+button:active {
+  background: var(--selected);
+}
+button:disabled {
+  opacity: 0.4;
+}
+button.primary,
+button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+button.danger {
+  color: var(--danger);
+}
+input:not([type='checkbox'], [type='radio']) {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  -webkit-user-select: text;
+  user-select: text;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--ink-blue);
+  outline-offset: 1px;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top)) 0 10px;
+}
+.spacer,
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.segments {
+  display: flex;
+}
+.segments button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+.segments button:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.segments button:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.banner,
+.error,
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.banner {
+  margin: calc(10px + env(safe-area-inset-top)) 16px 0;
+}
+.error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.empty {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* Rhythm list */
+.rhythms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rhythms li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rhythms .open {
+  flex: 1 1 320px;
+  min-width: 0;
+  padding: 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  white-space: normal;
+}
+.rhythms .open strong,
+.rhythms .open span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.rhythms .open strong {
+  font-size: 18px;
+}
+.rhythms .open span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Dialogs */
+dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: inherit;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+dialog h2 {
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.choices {
+  display: grid;
+  gap: 10px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.field input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+fieldset legend {
+  margin-bottom: 6px;
+}
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+/* Editor */
+.editor-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.palette,
+.selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-bottom: 8px;
+}
+.palette {
+  min-height: 56px;
+}
+.glyphs button {
+  padding: 0;
+}
+.glyphs .glyph {
+  width: 36px;
+  height: 42px;
+}
+.selection .muted:first-child {
+  min-width: 190px;
+}
+
+.section {
+  margin-top: 14px;
+}
+.section h2 {
+  padding: 6px 0;
+}
+.section-head,
+.item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-head input {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+.item-head {
+  max-width: 940px;
+  padding-bottom: 4px;
+}
+.handle {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  text-align: center;
+  font-size: 24px;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none; /* The handle drags; everywhere else scrolls. */
+}
+.select {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.repeat {
+  display: flex;
+  align-items: center;
+}
+.repeat output {
+  min-width: 44px;
+  text-align: center;
+  font-weight: 700;
+}
+.gap {
+  height: 10px;
+}
+.add {
+  border-style: dashed;
+  color: var(--muted);
+}
+.dragging {
+  opacity: 0.4;
+}
+.drop-line {
+  position: fixed;
+  z-index: 3;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.drag-label {
+  position: fixed;
+  z-index: 4;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: translate(16px, -140%);
+  pointer-events: none;
+}
+
+.reading {
+  --cell: clamp(20px, calc((100vw - 340px) / 16), 50px);
+}
+.editing {
+  --cell: clamp(20px, calc((100vw - 130px) / 16), 54px);
+}
+.phrase {
+  border-radius: 10px;
+}
+.reading .phrase {
+  display: flex;
+  align-items: center;
+  padding: 5px 0;
+}
+.phrase.selected,
+.group.selected {
+  background: var(--selected);
+}
+.reading .name {
+  flex: none;
+  /* Nested phrases give up name width, so the notes of all phrases line up. */
+  width: max(60px, calc(150px - 14px * var(--depth)));
+  padding-right: 8px;
+  overflow-wrap: anywhere;
+}
+.notes {
+  display: flex;
+  width: max-content;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.measure {
+  display: flex;
+}
+.measure + .measure {
+  border-left: 2px solid var(--muted);
+}
+.cell {
+  display: block;
+  width: var(--cell);
+  height: calc(var(--cell) * 1.2);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+button.cell + button.cell {
+  border-left: 1px solid var(--line);
+}
+.glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentcolor;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.glyph path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.ink-default {
+  color: var(--ink-default);
+}
+.ink-red {
+  color: var(--ink-red);
+}
+.ink-blue {
+  color: var(--ink-blue);
+}
+.ink-green {
+  color: var(--ink-green);
+}
+.ink-orange {
+  color: var(--ink-orange);
+}
+/* In the palette, the glyph follows the button's pressed color. */
+.glyphs .glyph {
+  color: inherit;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: none;
+  border-radius: 10px;
+}
+.editing .group {
+  width: auto;
+}
+.editing .bracket {
+  flex: 1;
+  min-width: 0;
+}
+.bracket {
+  position: relative;
+  padding: 4px 0 4px 14px;
+}
+.bracket::before,
+.bracket::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 8px;
+  border: 2px solid var(--muted);
+  pointer-events: none;
+}
+.bracket::before {
+  left: 0;
+  border-right: 0;
+}
+.reading .bracket::after {
+  right: 0;
+  border-left: 0;
+}
+.editing .bracket::after {
+  display: none;
+}
+.times {
+  flex: none;
+  width: 44px;
+  padding-left: 8px;
+  font-weight: 700;
+}

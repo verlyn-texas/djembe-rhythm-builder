@@ -19,27 +19,46 @@ Read these before starting work:
 
 ## Commands
 
-- Build: TBD
-- Test: TBD
-- Run: TBD
-- Lint/format: TBD
+- Run: `npm run dev`
+- Build: `npm run build` (type-checks first)
+- Unit tests: `npm test`
+- Browser tests: `npm run test:e2e` (WebKit and Chromium; first run
+  `npx playwright install webkit chromium`)
+- Lint: `npm run lint`; format: `npm run format`
+- Deploy: push to `main`. CI tests, then publishes to GitHub Pages.
 
 ## Stack & layout
 
-- Stack: TBD (web app; framework undecided)
-- `agent_instructions/` — requirements, plans, feedback, decisions. No app code yet.
+TypeScript, React, Vite, `vite-plugin-pwa`, jsPDF, Vitest, Playwright.
+
+- `src/model/` — data types, pure editing operations, undo, validation. No UI or storage.
+- `src/storage/` — the `RhythmStore` interface and its OPFS implementation.
+- `src/io/` — import/export data, PDF layout and drawing, share sheet or download.
+- `src/ui/` — screens. `Tree.tsx` draws the notation for both Read and Edit modes.
+- `e2e/` — browser tests.
 
 ## Conventions
 
 - Commits: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:` …)
+- Every edit to a rhythm is a pure function in `src/model/rhythm.ts` that returns the same
+  object when nothing changed. Undo, autosave and redraw rely on this.
+- Changing the saved format means raising `SCHEMA_VERSION` and still reading old versions:
+  users' rhythms and backups exist only on their devices.
 
 ## Constraints & gotchas
 
-- Target is iPad Safari/WebKit; working in desktop Chrome is not evidence it works there.
-- OPFS needs an HTTPS origin; opening a local HTML file on the iPad will not work. See
-  Constraints and Q-01 in the main requirements.
+- Target is iPad Safari/WebKit. Desktop tests do not prove Pencil, share sheet, offline or
+  Home Screen behavior; those need the user's iPad.
+- WebKit refuses OPFS in private sessions, and Playwright's WebKit shares OPFS between
+  profiles for the same origin. `e2e/fixtures.ts` works around both.
+- Vite allows one preview server per project at a time.
+- `base` in `vite.config.ts` must match the GitHub repository name.
+- New blank notes are all the same object, so find notes by position, not identity.
+- Note colors are defined twice: `src/ui/styles.css` and `src/io/pdf.ts`.
+- The PDF fonts only cover Latin-1; `pdfText` replaces other characters.
+- The repository is public. Commit with the GitHub noreply address set in local git config.
 
 ## State of play
 
-- 2026-12-30: Project scaffolded. Next step: user supplies detailed requirements and
-  answers Q-01 (delivery), then choose a stack.
+- 2026-12-30: First version built. Next step: the user checks it on the iPad against the
+  acceptance criteria, and then the plan's steps can be ticked.
