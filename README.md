@@ -3,7 +3,7 @@
 A web app for composing djembe rhythms on an iPad. It works offline, and rhythms are stored
 only on the device.
 
-**Open it:** https://verlyn-texas.github.io/djembe-rhythm-builder/
+**Open it:** https://verlynfischer.com/djembe-rhythm-builder/
 
 ## Install on an iPad
 

@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
 const empty = fileURLToPath(new URL('./src/stubs/empty.ts', import.meta.url));
 
 export default defineConfig({
-  // Must match the GitHub Pages path: https://<user>.github.io/djembe-rhythm-builder/
+  // Must match the GitHub Pages path: https://verlynfischer.com/djembe-rhythm-builder/
   base: '/djembe-rhythm-builder/',
   resolve: {
     // Optional jsPDF features (HTML and SVG rendering) that this app never uses.

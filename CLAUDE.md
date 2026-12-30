@@ -25,7 +25,8 @@ Read these before starting work:
 - Browser tests: `npm run test:e2e` (WebKit and Chromium; first run
   `npx playwright install webkit chromium`)
 - Lint: `npm run lint`; format: `npm run format`
-- Deploy: push to `main`. CI tests, then publishes to GitHub Pages.
+- Deploy: push to `main`. CI tests, then publishes to
+  https://verlynfischer.com/djembe-rhythm-builder/ (the account's Pages custom domain).
 
 ## Stack & layout
 
