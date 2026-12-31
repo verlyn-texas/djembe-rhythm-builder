@@ -255,3 +255,34 @@ test('works offline after the first visit', async ({ page, context, browserName 
   const { data } = await download(page, () => button(page, 'PDF, US Letter portrait').click());
   expect(data.subarray(0, 5).toString()).toBe('%PDF-');
 });
+
+test('saves and imports in browsers without createWritable', async ({ page }) => {
+  await page.addInitScript(() => {
+    delete (FileSystemFileHandle.prototype as Partial<FileSystemFileHandle>).createWritable;
+  });
+  await newRhythm(page, 'Kuku');
+  await addPhrases(page, 'A name long enough to shrink later');
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  await page.getByLabel('Phrase name').fill('Call');
+  await button(page, '‹ Rhythms').click();
+  const all = await download(page, () => button(page, 'Export all').click());
+  const { rhythms } = JSON.parse(all.data.toString());
+  expect(rhythms[0].sections[0].items[0].name).toBe('Call');
+
+  await button(page, 'Delete').click();
+  await button(page.getByRole('dialog'), 'Delete').click();
+  await expect(page.getByRole('listitem')).toHaveCount(0);
+  // What the failed import left behind: an empty file with the rhythm's id.
+  await page.evaluate(async (id) => {
+    const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle('rhythms');
+    await folder.getFileHandle(`${id}.json`, { create: true });
+  }, rhythms[0].id);
+  await page.reload();
+  await expect(page.getByText('No rhythms yet.')).toBeVisible();
+  await page
+    .getByLabel('Import file')
+    .setInputFiles({ name: 'all.json', mimeType: 'application/json', buffer: all.data });
+  await expect(page.getByText('Imported 1 rhythm.')).toBeVisible();
+  await expect(page.getByText('Kuku', { exact: true })).toBeVisible();
+  await expect(page.getByText('could not be read')).toHaveCount(0);
+});

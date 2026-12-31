@@ -52,6 +52,8 @@ TypeScript, React, Vite, `vite-plugin-pwa`, jsPDF, Vitest, Playwright.
   Home Screen behavior; those need the user's iPad.
 - WebKit refuses OPFS in private sessions, and Playwright's WebKit shares OPFS between
   profiles for the same origin. `e2e/fixtures.ts` works around both.
+- Some browsers lack `createWritable`, so `opfs.ts` falls back to `writer.worker.ts`. That
+  path writes a spare `.json.tmp` first, because it overwrites files in place.
 - Vite allows one preview server per project at a time.
 - `base` in `vite.config.ts` must match the GitHub repository name.
 - New blank notes are all the same object, so find notes by position, not identity.
@@ -63,3 +65,5 @@ TypeScript, React, Vite, `vite-plugin-pwa`, jsPDF, Vitest, Playwright.
 
 - 2026-12-30: First version built. Next step: the user checks it on the iPad against the
   acceptance criteria, and then the plan's steps can be ticked.
+- 2026-12-30: Open bug from the user's testing: at some point notes stop responding until the
+  rhythm is reopened. Not reproduced on desktop; waiting for details from the user.

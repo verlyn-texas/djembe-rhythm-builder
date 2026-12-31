@@ -112,8 +112,11 @@ function* locations(rhythm: Rhythm): Generator<Location> {
   for (const section of rhythm.sections) yield* visit(section.items, section.id);
 }
 
-const locate = (rhythm: Rhythm, id: string): Location | undefined =>
-  locations(rhythm).find((location) => location.item.id === id);
+function locate(rhythm: Rhythm, id: string): Location | undefined {
+  // A plain loop: Safari before 18.4 has no find() on generators.
+  for (const location of locations(rhythm)) if (location.item.id === id) return location;
+  return undefined;
+}
 
 function contains(item: Item, id: string): boolean {
   return item.id === id || (item.kind === 'group' && item.items.some((i) => contains(i, id)));
